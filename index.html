@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>热量食谱规划器 · 减脂 / 增肌一日食谱</title>
+<style>
+/* SECTION: tokens */
+:root{
+  --bg:#f5f3ee;
+  --card:#ffffff;
+  --ink:#1e2a24;
+  --ink-2:#38443d;
+  --muted:#74807a;
+  --line:#e7e3d9;
+  --green:#2f7d5d;
+  --green-deep:#245f47;
+  --green-soft:#e9f3ed;
+  --amber:#c08a2e;
+  --orange:#c2683a;
+  --protein:#2f7d5d;
+  --carb:#c08a2e;
+  --fat:#9b7a45;
+  --veg:#6aa84f;
+  --fruit:#c65d7b;
+  --dairy:#4a86b8;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(30,42,36,.04), 0 10px 26px rgba(30,42,36,.07);
+}
+
+/* SECTION: base */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(900px 420px at 12% -8%, #e6f1e8 0%, rgba(230,241,232,0) 62%),
+    radial-gradient(760px 380px at 96% 2%, #f6ecdf 0%, rgba(246,236,223,0) 58%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+  font-size:15px;
+}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit;cursor:pointer}
+
+/* SECTION: hero */
+.hero{
+  max-width:1180px;
+  margin:0 auto;
+  padding:34px 16px 20px;
+}
+.hero .kicker{
+  display:inline-block;
+  font-size:12px;
+  letter-spacing:.16em;
+  color:var(--green-deep);
+  background:var(--green-soft);
+  border:1px solid #d3e6da;
+  padding:4px 10px;
+  border-radius:999px;
+  margin-bottom:14px;
+}
+.hero h1{
+  font-size:clamp(24px,4.6vw,34px);
+  line-height:1.25;
+  letter-spacing:-.01em;
+  font-weight:700;
+}
+.hero h1 span{color:var(--green)}
+.hero p{
+  margin-top:10px;
+  color:var(--muted);
+  max-width:62ch;
+  font-size:14.5px;
+}
+
+/* SECTION: layout */
+.layout{
+  max-width:1180px;
+  margin:0 auto;
+  padding:0 16px 56px;
+  display:grid;
+  gap:18px;
+  grid-template-columns:minmax(0,1fr);
+}
+@media (min-width:1000px){
+  .layout{grid-template-columns:350px minmax(0,1fr);align-items:start;gap:22px}
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:20px;
+  min-width:0;
+}
+.card + .card{margin-top:0}
+.results{display:grid;gap:18px;min-width:0}
+
+/* SECTION: form */
+.form{position:relative}
+@media (min-width:1000px){
+  .form-wrap{position:sticky;top:16px}
+}
+.form h2{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.02em;
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.form h2::before{
+  content:"";
+  width:6px;height:16px;border-radius:3px;
+  background:var(--green);
+  display:block;
+}
+.field{margin-bottom:15px;min-width:0}
+.field > label, .field > .lab{
+  display:block;
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:7px;
+  letter-spacing:.02em;
+}
+.iwrap{
+  display:flex;
+  align-items:center;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fbfaf7;
+  padding:0 12px;
+  transition:border-color .15s, background .15s;
+}
+.iwrap:focus-within{border-color:#a9cdb8;background:#fff;box-shadow:0 0 0 3px rgba(47,125,93,.1)}
+.iwrap input{
+  border:0;background:transparent;outline:none;
+  font-size:17px;font-weight:600;color:var(--ink);
+  width:100%;min-width:0;
+  padding:11px 0;
+  font-family:inherit;
+  appearance:textfield;
+}
+.iwrap input::-webkit-outer-spin-button,
+.iwrap input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.iwrap .suffix{font-size:13px;color:var(--muted);flex:none;padding-left:6px}
+select{
+  width:100%;
+  font-size:16px;
+  font-family:inherit;
+  color:var(--ink);
+  background:#fbfaf7;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:11px 12px;
+  min-height:46px;
+  outline:none;
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 20px, calc(100% - 14px) 20px;
+  background-size:6px 6px,6px 6px;
+  background-repeat:no-repeat;
+}
+select:focus{border-color:#a9cdb8;box-shadow:0 0 0 3px rgba(47,125,93,.1)}
+
+/* SECTION: segmented */
+.seg{
+  display:flex;
+  gap:4px;
+  background:#f1efe8;
+  border-radius:12px;
+  padding:4px;
+  flex-wrap:wrap;
+}
+.seg-btn{
+  flex:1 1 0;
+  min-width:56px;
+  min-height:40px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:var(--ink-2);
+  font-size:14.5px;
+  font-weight:600;
+  padding:8px 6px;
+  transition:background .16s,color .16s,box-shadow .16s;
+}
+.seg-btn:hover{color:var(--green-deep)}
+.seg-btn.is-on{
+  background:#fff;
+  color:var(--green-deep);
+  box-shadow:0 1px 3px rgba(30,42,36,.12);
+}
+.role-note{
+  font-size:11.5px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-top:7px;
+}
+.badge-row{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  align-items:center;
+}
+.role-badge{
+  flex:none;
+  font-size:12.5px;
+  font-weight:700;
+  color:#3c5c72;
+  background:#eaf1f7;
+  border:1px solid #d5e2ec;
+  border-radius:999px;
+  padding:6px 13px;
+  white-space:nowrap;
+}
+.form-note{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.65;
+  border-top:1px dashed var(--line);
+  padding-top:12px;
+  margin-top:4px;
+}
+.lab-hint{
+  font-size:11px;
+  color:#a9b3ac;
+  font-weight:400;
+  margin-left:4px;
+}
+.tagpick{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.pick{
+  border:1px solid var(--line);
+  background:#fbfaf7;
+  color:var(--ink-2);
+  border-radius:9px;
+  padding:7px 11px;
+  font-size:12.5px;
+  font-weight:600;
+  min-height:36px;
+  line-height:1.2;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.pick:hover{border-color:#bcd8c7}
+.pick[data-avoid].is-on{
+  background:#fdeee6;
+  border-color:#e8bfa6;
+  color:#a2441d;
+}
+.pick[data-like].is-on{
+  background:var(--green-soft);
+  border-color:#bcd8c7;
+  color:var(--green-deep);
+}
+.swap-flag{
+  font-style:normal;
+  font-size:10px;
+  color:#a2441d;
+  background:#fdeee6;
+  border-radius:4px;
+  padding:0 4px;
+  margin-left:5px;
+  white-space:nowrap;
+}
+.role-note.is-on-text{color:var(--green-deep)}
+.food-name[role="button"]{
+  cursor:pointer;
+  border-bottom:1px dashed transparent;
+}
+.food-name[role="button"]:hover{border-bottom-color:#c3d8cb}
+.food-name[role="button"]:focus-visible{
+  outline:2px solid #9cc7b0;
+  outline-offset:2px;
+  border-radius:4px;
+}
+.food-detail{
+  margin:2px 0 8px 16px;
+  padding:8px 10px;
+  background:#fbfaf7;
+  border:1px solid #f0ede4;
+  border-radius:9px;
+}
+.fd-line{
+  margin:0;
+  font-size:11.5px;
+  line-height:1.6;
+  color:var(--ink-2);
+}
+.fd-line + .fd-line{margin-top:3px}
+.fd-con{color:#8f5a2c}
+.sub-line{
+  margin-top:6px;
+  font-size:12px;
+  color:var(--green-deep);
+  line-height:1.6;
+}
+
+/* SECTION: summary */
+.summary{padding:22px}
+.sum-top{
+  display:flex;
+  gap:14px;
+  justify-content:space-between;
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-size:12.5px;
+  letter-spacing:.14em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.big{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin-top:4px;
+  line-height:1.1;
+}
+.big strong{
+  font-size:clamp(40px,9vw,56px);
+  font-weight:700;
+  letter-spacing:-.03em;
+  color:var(--green-deep);
+  font-variant-numeric:tabular-nums;
+}
+.big .unit{font-size:15px;color:var(--muted);font-weight:600}
+.hint{margin-top:8px;font-size:13.5px;color:var(--ink-2);max-width:40ch}
+.goal-badge{
+  flex:none;
+  font-size:13px;
+  font-weight:700;
+  color:var(--green-deep);
+  background:var(--green-soft);
+  border:1px solid #d3e6da;
+  border-radius:999px;
+  padding:6px 14px;
+  white-space:nowrap;
+}
+.goal-badge[data-goal="gain"]{color:#8a5a1d;background:#f8eedd;border-color:#ecd9bd}
+.goal-badge[data-goal="maintain"]{color:#3c5c72;background:#eaf1f7;border-color:#d5e2ec}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(112px,1fr));
+  gap:10px;
+  margin-top:18px;
+}
+.stat{
+  background:#fbfaf7;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 12px;
+  min-width:0;
+}
+.stat span{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+.stat strong{
+  display:inline-block;
+  font-size:17px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  margin-top:2px;
+}
+.stat-tag{
+  font-size:11.5px;
+  font-style:normal;
+  color:var(--green);
+  margin-left:4px;
+}
+
+/* SECTION: macros */
+.macros{margin-top:18px;display:grid;gap:11px}
+.macro-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  font-size:13px;
+  margin-bottom:5px;
+}
+.macro-name{color:var(--ink-2);font-weight:600}
+.macro-val{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.track{height:9px;border-radius:999px;background:#eceae2;overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .35s ease;width:0}
+.fill[data-macro="protein"]{background:linear-gradient(90deg,#4b9b78,#2f7d5d)}
+.fill[data-macro="carb"]{background:linear-gradient(90deg,#dcae5f,#c08a2e)}
+.fill[data-macro="fat"]{background:linear-gradient(90deg,#bda078,#9b7a45)}
+
+/* SECTION: meals */
+.meals-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.meals-head h2{
+  font-size:16px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.meals-head h2::before{
+  content:"";width:6px;height:16px;border-radius:3px;background:var(--green);display:block;
+}
+.meals-head .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  min-height:42px;
+  border-radius:11px;
+  padding:9px 15px;
+  font-size:13.5px;
+  font-weight:600;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink-2);
+  transition:background .15s,border-color .15s,color .15s;
+}
+.btn:hover{border-color:#bcd8c7;color:var(--green-deep);background:#fbfdfb}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+
+.meal-grid{
+  display:grid;
+  gap:12px;
+  grid-template-columns:minmax(0,1fr);
+}
+@media (min-width:720px){
+  .meal-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+}
+.meal{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 15px;
+  background:#fdfcf9;
+  min-width:0;
+}
+.meal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  padding-bottom:9px;
+  border-bottom:1px dashed var(--line);
+  margin-bottom:9px;
+}
+.meal-title{min-width:0}
+.meal-name{font-size:15px;font-weight:700;display:inline}
+.meal-share{font-size:11.5px;color:var(--muted);margin-left:6px}
+.meal-kcal{
+  flex:none;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.meal-kcal strong{font-size:19px;font-weight:700;color:var(--green-deep)}
+.meal-kcal span{font-size:11px;color:var(--muted);margin-left:3px}
+.meal-list{list-style:none;margin:0;padding:0}
+.food-row{
+  display:grid;
+  grid-template-columns:7px minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:9px;
+  padding:5.5px 0;
+  font-size:13.5px;
+}
+.food-dot{width:7px;height:7px;border-radius:50%;background:#c9c6bc;flex:none}
+.food-dot[data-role="carb"]{background:var(--carb)}
+.food-dot[data-role="protein"]{background:var(--protein)}
+.food-dot[data-role="veg"]{background:var(--veg)}
+.food-dot[data-role="fruit"]{background:var(--fruit)}
+.food-dot[data-role="fat"]{background:var(--fat)}
+.food-dot[data-role="dairy"]{background:var(--dairy)}
+.food-name{min-width:0;overflow-wrap:anywhere;color:var(--ink-2)}
+.food-amount{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.food-kcal{
+  font-size:12.5px;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  min-width:56px;
+  text-align:right;
+}
+.meal-foot{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+  padding-top:9px;
+  border-top:1px dashed var(--line);
+  font-size:12px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.meal-swap{
+  margin-top:10px;
+  width:100%;
+  min-height:38px;
+  border:1px dashed #cfdcd4;
+  border-radius:9px;
+  background:#f7faf8;
+  color:var(--green-deep);
+  font-size:12.5px;
+  font-weight:600;
+  transition:background .15s,border-color .15s;
+}
+.meal-swap:hover{background:#eef6f1;border-color:#a9cdb8}
+.meal-tip{
+  margin-top:9px;
+  font-size:12px;
+  line-height:1.6;
+  color:var(--green-deep);
+  background:#f1f8f4;
+  border-left:3px solid #b7d9c7;
+  border-radius:0 8px 8px 0;
+  padding:7px 10px;
+}
+
+/* SECTION: plan total */
+.plan-total{
+  margin-top:14px;
+  border:1px solid #d9e8df;
+  background:linear-gradient(180deg,#f2f9f4,#eef6f1);
+  border-radius:14px;
+  padding:13px 15px;
+  display:flex;
+  gap:10px 20px;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  font-size:13px;
+  color:var(--ink-2);
+}
+.plan-total b{color:var(--green-deep);font-variant-numeric:tabular-nums}
+.plan-total .pt-item{white-space:nowrap}
+
+/* SECTION: food table */
+.table-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.table-head h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.table-head h2::before{content:"";width:6px;height:16px;border-radius:3px;background:var(--carb);display:block}
+.table-head .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.search{
+  display:flex;align-items:center;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#fbfaf7;
+  padding:0 12px;
+  min-height:42px;
+  width:min(100%,220px);
+  flex:1 1 180px;
+  max-width:100%;
+}
+.search:focus-within{border-color:#a9cdb8;background:#fff}
+.search input{
+  border:0;background:transparent;outline:none;width:100%;min-width:0;
+  font-size:16px;font-family:inherit;color:var(--ink);padding:9px 0;
+}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{
+  border:1px solid var(--line);
+  background:#fbfaf7;
+  color:var(--ink-2);
+  border-radius:999px;
+  padding:6px 13px;
+  font-size:12.5px;
+  font-weight:600;
+  min-height:34px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.chip:hover{border-color:#bcd8c7}
+.chip.is-on{background:var(--green);border-color:var(--green);color:#fff}
+.food-item{
+  padding:12px 2px;
+  border-bottom:1px solid #f2efe7;
+}
+.food-item:last-child{border-bottom:0}
+.food-item-top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+}
+.food-item-main{min-width:0}
+.food-item-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.food-item-title{font-size:14px;font-weight:600;color:var(--ink)}
+.tag{
+  font-size:10.5px;
+  color:var(--muted);
+  background:#f2f0e9;
+  border-radius:5px;
+  padding:1px 6px;
+  white-space:nowrap;
+}
+.food-item-note{font-size:11.5px;color:var(--muted);margin-top:2px}
+.food-item-right{flex:none;text-align:right}
+.proscons{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  margin-top:9px;
+}
+@media (min-width:560px){
+  .proscons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+.pc-col{
+  background:#fbfaf7;
+  border:1px solid #f0ede4;
+  border-radius:10px;
+  padding:8px 10px;
+  min-width:0;
+}
+.pc-label{
+  display:inline-block;
+  font-size:10.5px;
+  font-weight:700;
+  border-radius:5px;
+  padding:1px 7px;
+  margin-bottom:5px;
+}
+.pc-pro{color:#22684c;background:#e6f3ec}
+.pc-con{color:#9c521f;background:#fbeee3}
+.pc-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:3px;
+}
+.pc-list li{
+  position:relative;
+  padding-left:11px;
+  font-size:12px;
+  line-height:1.55;
+  color:var(--ink-2);
+  overflow-wrap:anywhere;
+}
+.pc-list li::before{
+  content:"";
+  position:absolute;
+  left:2px;
+  top:.62em;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#c9c6bc;
+}
+.kcal-line{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kcal-line strong{font-size:16px;font-weight:700;color:var(--ink)}
+.kcal-line span{font-size:10.5px;color:var(--muted);margin-left:2px}
+.macros-mini{font-size:11px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{
+  padding:22px 4px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* SECTION: footer */
+.foot{
+  max-width:1180px;
+  margin:0 auto;
+  padding:0 16px 40px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+/* SECTION: print */
+@media print{
+  body{background:#fff}
+  .hero{padding:0 0 12px}
+  .layout{grid-template-columns:minmax(0,1fr);max-width:none;padding:0}
+  .form-wrap,.table-card,.btns,.foot .print-hide,.search,.chips{display:none !important}
+  .card{box-shadow:none;border-color:#ddd;break-inside:avoid}
+  .meal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- SECTION: hero -->
+<header class="hero">
+  <span class="kicker">热量 · 食谱 · 一目了然</span>
+  <h1>按你的身体数据算热量，<span>一日食谱直接照着吃</span></h1>
+  <p>输入年龄、身高、体重与活动量，自动算出基础代谢和每日总消耗；选减脂或增肌，得到三餐加餐的具体克数与每样食物的热量。</p>
+</header>
+
+<main class="layout">
+  <!-- SECTION: form -->
+  <div class="form-wrap">
+    <form class="card form" id="form" autocomplete="off" novalidate>
+      <h2>你的身体数据</h2>
+
+      <div class="field">
+        <label for="age">年龄</label>
+        <div class="iwrap">
+          <input id="age" type="number" inputmode="numeric" min="14" max="90" step="1" value="30" aria-label="年龄">
+          <span class="suffix">岁</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lab" id="sexLab">性别</span>
+        <div class="seg" id="sexSeg" role="group" aria-labelledby="sexLab">
+          <button type="button" class="seg-btn is-on" data-sex="male" aria-pressed="true">男</button>
+          <button type="button" class="seg-btn" data-sex="female" aria-pressed="false">女</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="height">身高</label>
+        <div class="iwrap">
+          <input id="height" type="number" inputmode="numeric" min="130" max="220" step="1" value="175" aria-label="身高">
+          <span class="suffix">cm</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weight">体重</label>
+        <div class="iwrap">
+          <input id="weight" type="number" inputmode="decimal" min="30" max="200" step="0.5" value="70" aria-label="体重">
+          <span class="suffix">kg</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lab" id="roleLab">身份场景</span>
+        <div class="seg" id="roleSeg" role="group" aria-labelledby="roleLab">
+          <button type="button" class="seg-btn is-on" data-role="student" aria-pressed="true">在校生</button>
+          <button type="button" class="seg-btn" data-role="worker" aria-pressed="false">打工人</button>
+          <button type="button" class="seg-btn" data-role="freelancer" aria-pressed="false">自由者</button>
+        </div>
+        <p class="role-note" id="roleNote">—</p>
+      </div>
+
+      <div class="field">
+        <label for="activity">日常活动量</label>
+        <select id="activity">
+          <option value="1.2">久坐 · 几乎不运动</option>
+          <option value="1.375">轻度 · 每周 1–3 次运动</option>
+          <option value="1.55" selected>中度 · 每周 3–5 次运动</option>
+          <option value="1.725">高度 · 每周 6–7 次运动</option>
+          <option value="1.9">极高 · 体力工作或一天两练</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="lab" id="avoidLab">过敏 / 忌口 <span class="lab-hint">可多选，会自动替换</span></span>
+        <div class="tagpick" id="avoidPick" role="group" aria-labelledby="avoidLab">
+          <button type="button" class="pick" data-avoid="egg">鸡蛋</button>
+          <button type="button" class="pick" data-avoid="milk">牛奶乳制品</button>
+          <button type="button" class="pick" data-avoid="whey">乳清蛋白</button>
+          <button type="button" class="pick" data-avoid="seafood">鱼虾海鲜</button>
+          <button type="button" class="pick" data-avoid="beef">牛肉</button>
+          <button type="button" class="pick" data-avoid="pork">猪肉</button>
+          <button type="button" class="pick" data-avoid="chicken">鸡肉</button>
+          <button type="button" class="pick" data-avoid="soy">大豆豆制品</button>
+          <button type="button" class="pick" data-avoid="gluten">麸质（面包意面）</button>
+          <button type="button" class="pick" data-avoid="nuts">坚果</button>
+          <button type="button" class="pick" data-avoid="peanut">花生</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lab" id="likeLab">饮食喜好 <span class="lab-hint">可多选，影响搭配</span></span>
+        <div class="tagpick" id="likePick" role="group" aria-labelledby="likeLab">
+          <button type="button" class="pick" data-like="highprotein">高蛋白优先</button>
+          <button type="button" class="pick" data-like="lowcarb">低碳水</button>
+          <button type="button" class="pick" data-like="rice">喜欢米饭</button>
+          <button type="button" class="pick" data-like="noodle">喜欢面食</button>
+          <button type="button" class="pick" data-like="coarse">喜欢粗粮</button>
+          <button type="button" class="pick" data-like="fish">爱吃鱼虾</button>
+          <button type="button" class="pick" data-like="beefpork">爱吃牛猪</button>
+          <button type="button" class="pick" data-like="veg">爱吃蔬菜</button>
+          <button type="button" class="pick" data-like="fruit">爱吃水果</button>
+          <button type="button" class="pick" data-like="light">清淡少油</button>
+          <button type="button" class="pick" data-like="sweet">喜欢甜口</button>
+        </div>
+      </div>
+
+      <p class="role-note" id="filterNote">—</p>
+
+      <div class="field">
+        <span class="lab" id="goalLab">目标</span>
+        <div class="seg" id="goalSeg" role="group" aria-labelledby="goalLab">
+          <button type="button" class="seg-btn is-on" data-goal="cut" aria-pressed="true">减脂</button>
+          <button type="button" class="seg-btn" data-goal="maintain" aria-pressed="false">维持</button>
+          <button type="button" class="seg-btn" data-goal="gain" aria-pressed="false">增肌</button>
+        </div>
+      </div>
+
+      <p class="form-note">切换身份会带出该场景常见的活动量，之后仍可手动调整。基础代谢用 Mifflin-St Jeor 公式估算。食谱中的食物重量，主食为熟重、肉蛋与蔬果为生重可食部参考。</p>
+    </form>
+  </div>
+
+  <!-- SECTION: results -->
+  <div class="results">
+
+    <!-- SECTION: summary -->
+    <section class="card summary" aria-label="热量与营养素结果">
+      <div class="sum-top">
+        <div>
+          <p class="eyebrow">每日目标热量</p>
+          <p class="big"><strong id="targetKcal">—</strong><span class="unit">kcal</span></p>
+          <p class="hint" id="targetHint">—</p>
+        </div>
+        <div class="badge-row">
+          <div class="role-badge" id="roleBadge">在校生</div>
+          <div class="goal-badge" id="goalBadge" data-goal="cut">减脂期</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span>基础代谢</span>
+          <strong id="statBmr">—</strong>
+        </div>
+        <div class="stat">
+          <span>每日总消耗</span>
+          <strong id="statTdee">—</strong>
+        </div>
+        <div class="stat">
+          <span>BMI</span>
+          <strong id="statBmi">—</strong><em class="stat-tag" id="statBmiTag"></em>
+        </div>
+        <div class="stat">
+          <span>建议饮水</span>
+          <strong id="statWater">—</strong>
+        </div>
+      </div>
+
+      <div class="macros" id="macros">
+        <div class="macro">
+          <div class="macro-head">
+            <span class="macro-name">蛋白质</span>
+            <span class="macro-val" id="macroProteinVal">—</span>
+          </div>
+          <div class="track"><div class="fill" data-macro="protein" id="barProtein"></div></div>
+        </div>
+        <div class="macro">
+          <div class="macro-head">
+            <span class="macro-name">碳水化合物</span>
+            <span class="macro-val" id="macroCarbVal">—</span>
+          </div>
+          <div class="track"><div class="fill" data-macro="carb" id="barCarb"></div></div>
+        </div>
+        <div class="macro">
+          <div class="macro-head">
+            <span class="macro-name">脂肪</span>
+            <span class="macro-val" id="macroFatVal">—</span>
+          </div>
+          <div class="track"><div class="fill" data-macro="fat" id="barFat"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: meals -->
+    <section class="card" aria-label="一日食谱推荐">
+      <div class="meals-head">
+        <div>
+          <h2>今日食谱推荐</h2>
+          <p class="sub" id="mealSub">按目标热量自动分配，每样食物标出克数与热量</p>
+          <p class="sub-line">点食物名可看优缺点；某餐不合口味，点该餐下方「换这套」单独更换</p>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn primary" id="shuffleBtn">换一套</button>
+          <button type="button" class="btn" id="printBtn">打印 / 存 PDF</button>
+        </div>
+      </div>
+
+      <div class="meal-grid" id="mealGrid"></div>
+
+      <div class="plan-total" id="planTotal">
+        <span class="pt-item">全天合计 <b id="planKcal">—</b> kcal</span>
+        <span class="pt-item">蛋白 <b id="planProtein">—</b> g</span>
+        <span class="pt-item">碳水 <b id="planCarb">—</b> g</span>
+        <span class="pt-item">脂肪 <b id="planFat">—</b> g</span>
+      </div>
+    </section>
+
+    <!-- SECTION: food table -->
+    <section class="card table-card" aria-label="常见食物热量速查">
+      <div class="table-head">
+        <div>
+          <h2>常见食物热量速查</h2>
+          <p class="sub">每 100 克可食部参考值，按热量从高到低排列</p>
+        </div>
+        <div class="search">
+          <input id="foodSearch" type="search" placeholder="搜索食物，如 鸡胸" aria-label="搜索食物">
+        </div>
+      </div>
+      <div class="chips" id="catChips"></div>
+      <div id="foodList"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <p class="print-hide">食物热量为常见食材参考值，不同品牌、部位与烹饪方式会有差异；食谱克数已按你选择的目标热量自动换算，可据口味等比例替换同类食物。</p>
+  <p>本页结果仅供日常饮食参考，不构成医学或营养治疗建议。如有慢性疾病、孕产期或进食障碍史，请咨询医生或注册营养师。</p>
+</footer>
+
+<!-- SECTION: templates -->
+<template id="tplMeal">
+  <article class="meal">
+    <div class="meal-head">
+      <div class="meal-title">
+        <span class="meal-name"></span><span class="meal-share"></span>
+      </div>
+      <div class="meal-kcal"><strong></strong><span>kcal</span></div>
+    </div>
+    <ul class="meal-list"></ul>
+    <p class="meal-tip" hidden></p>
+    <div class="meal-foot">
+      <span class="meal-macro"></span>
+      <span class="meal-target"></span>
+    </div>
+    <button type="button" class="meal-swap">换这套</button>
+  </article>
+</template>
+
+<template id="tplItem">
+  <li class="food-row">
+    <span class="food-dot"></span>
+    <span class="food-name"></span>
+    <span class="food-amount"></span>
+    <span class="food-kcal"></span>
+  </li>
+</template>
+
+<template id="tplFood">
+  <div class="food-item">
+    <div class="food-item-top">
+      <div class="food-item-main">
+        <div class="food-item-name">
+          <span class="food-item-title"></span>
+          <span class="tag"></span>
+        </div>
+        <p class="food-item-note"></p>
+      </div>
+      <div class="food-item-right">
+        <div class="kcal-line"><strong></strong><span>kcal/100g</span></div>
+        <p class="macros-mini"></p>
+      </div>
+    </div>
+    <div class="proscons">
+      <div class="pc-col">
+        <span class="pc-label pc-pro">优点</span>
+        <ul class="pc-list"></ul>
+      </div>
+      <div class="pc-col">
+        <span class="pc-label pc-con">注意</span>
+        <ul class="pc-list"></ul>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+/* SECTION: data */
+(function () {
+  'use strict';
+
+  var FOODS = [
+    { id:'oats', name:'燕麦片（干）', cat:'主食', role:'carb', kcal:377, p:15, c:61, f:6.7, note:'40g 约 4 汤匙',
+      pros:['含β-葡聚糖可溶性纤维，饱腹感强', '升糖相对平缓，适合早餐'],
+      cons:['干重热量密度高，容易吃过量', '即食调味款常额外加糖'] },
+    { id:'rice', name:'米饭（熟）', cat:'主食', role:'carb', kcal:116, p:2.6, c:25.9, f:0.3, note:'1 小碗约 150g',
+      pros:['好消化，训练前后补能快', '几乎不含脂肪，搭配自由'],
+      cons:['精制主食，纤维与蛋白都少', '升糖较快，单吃容易饿'] },
+    { id:'brownrice', name:'糙米饭（熟）', cat:'主食', role:'carb', kcal:112, p:2.6, c:23, f:0.9, note:'1 小碗约 150g',
+      pros:['保留麸皮，纤维和 B 族维生素更多', '饱腹时间比白米饭长'],
+      cons:['口感偏硬，需要多咀嚼', '消化慢，肠胃弱时易胀气'] },
+    { id:'bread', name:'全麦面包', cat:'主食', role:'carb', kcal:246, p:8.8, c:41, f:4.2, note:'1 片约 35g',
+      pros:['便携，适合通勤和加餐', '比白面包纤维更高'],
+      cons:['市售不少是"伪全麦"，主料仍是精面粉', '钠和添加糖常被忽略'] },
+    { id:'sweetpotato', name:'蒸红薯', cat:'主食', role:'carb', kcal:86, p:1.6, c:20, f:0.2, note:'1 个中等约 200g',
+      pros:['同等饱腹下热量偏低，含钾', '膳食纤维丰富，帮助排便'],
+      cons:['一次吃多容易胀气和反酸', '烤制后升糖速度明显变快'] },
+    { id:'corn', name:'煮玉米', cat:'主食', role:'carb', kcal:112, p:4, c:22, f:1.2, note:'1 根约 180g 可食部',
+      pros:['带纤维和叶黄素，咀嚼感强', '天然食材，几乎无添加'],
+      cons:['蛋白质氨基酸不完整', '糯玉米升糖偏快，不宜当唯一主食'] },
+    { id:'pasta', name:'全麦意面（熟）', cat:'主食', role:'carb', kcal:124, p:5, c:25, f:0.9, note:'1 份约 180g',
+      pros:['蛋白含量比米饭高，升糖较平缓', '耐煮，适合提前备餐'],
+      cons:['煮得过软后升糖变快', '奶油或肉酱容易带来额外热量'] },
+    { id:'egg', name:'鸡蛋', cat:'蛋白', role:'protein', kcal:143, p:12.6, c:1.1, f:9.5, note:'1 个约 50g',
+      pros:['优质蛋白吸收率高，含胆碱', '便宜好买，做法多'],
+      cons:['脂肪集中在蛋黄，一天别过量', '生食或半熟有沙门氏菌风险'] },
+    { id:'chicken', name:'鸡胸肉', cat:'蛋白', role:'protein', kcal:133, p:19.4, c:2.5, f:5, note:'生重，1 块约 150g',
+      pros:['高蛋白极低脂，性价比高', '百搭，煎煮炒都合适'],
+      cons:['火候过一点就发柴', '干煎不放油容易糊锅，反而更费油'] },
+    { id:'beef', name:'牛里脊', cat:'蛋白', role:'protein', kcal:107, p:20.2, c:1.2, f:2.3, note:'瘦肉，生重',
+      pros:['铁、锌和肌酸含量高，适合增肌', '瘦肉部位脂肪低，口感好'],
+      cons:['价格偏高', '煎过头口感变硬，烹调窗口窄'] },
+    { id:'salmon', name:'三文鱼', cat:'蛋白', role:'protein', kcal:139, p:17.2, c:0, f:7.8, note:'生重，1 块约 130g',
+      pros:['富含 Omega-3，抗炎并利于恢复', '蛋白优质，几乎不含碳水'],
+      cons:['热量和价格都偏高', '生食需可靠冷链，否则有寄生虫风险'] },
+    { id:'shrimp', name:'虾仁', cat:'蛋白', role:'protein', kcal:93, p:18.6, c:2.8, f:0.8, note:'生重',
+      pros:['极低脂高蛋白，热量密度低', '快熟，适合减脂期换口味'],
+      cons:['是常见过敏原', '加工虾仁可能含保水剂，钠偏高'] },
+    { id:'tofu', name:'北豆腐', cat:'蛋白', role:'protein', kcal:98, p:12.2, c:4.8, f:4.8, note:'半盒约 150g',
+      pros:['植物蛋白加钙，价格低', '不含胆固醇，适合搭配蔬菜'],
+      cons:['蛋白吸收率略低于动物蛋白', '嘌呤中等，痛风发作期要控制'] },
+    { id:'pork', name:'猪里脊', cat:'蛋白', role:'protein', kcal:155, p:20.2, c:0.8, f:7.9, note:'生重',
+      pros:['维生素 B1 含量在肉类里突出', '口感嫩，容易做得下饭'],
+      cons:['脂肪比鸡胸高，热量偏高', '常见做法偏油，容易热量超标'] },
+    { id:'whey', name:'乳清蛋白粉', cat:'蛋白', role:'protein', kcal:380, p:78, c:8, f:4, note:'1 勺约 25g',
+      pros:['吸收快，补蛋白最省事', '热量可控，适合训练后'],
+      cons:['属加工补剂，不替代正餐', '乳糖不耐受者可能胀气腹泻'] },
+    { id:'milk', name:'牛奶（全脂）', cat:'乳制品', role:'dairy', kcal:65, p:3.3, c:4.9, f:3.6, note:'1 盒约 250ml',
+      pros:['钙和蛋白配比好，方便', '液体形式，训练后好吸收'],
+      cons:['乳糖不耐受者易腹泻', '全脂款含饱和脂肪，减脂期可换低脂'] },
+    { id:'greekyogurt', name:'无糖希腊酸奶', cat:'乳制品', role:'dairy', kcal:59, p:10, c:3.6, f:0.4, note:'1 杯约 150g',
+      pros:['蛋白高、糖低，饱腹感好', '含益生菌，口感浓稠'],
+      cons:['价格比普通酸奶高', '部分产品加了糖或果酱，要看配料表'] },
+    { id:'broccoli', name:'西兰花', cat:'蔬菜', role:'veg', kcal:36, p:4.1, c:4.3, f:0.6, note:'1 小棵约 200g',
+      pros:['纤维和维生素 C 密度高', '体积大、热量低，很顶饱'],
+      cons:['久煮维生素流失明显', '纤维多，一次吃太多易胀气'] },
+    { id:'spinach', name:'菠菜', cat:'蔬菜', role:'veg', kcal:28, p:2.6, c:4.5, f:0.3, note:'1 把约 150g',
+      pros:['叶酸、镁、维生素 K 丰富', '热量极低，可放心加量'],
+      cons:['草酸高，影响钙铁吸收，建议焯水', '肾结石人群需限量'] },
+    { id:'tomato', name:'番茄', cat:'蔬菜', role:'veg', kcal:20, p:0.9, c:4, f:0.2, note:'1 个约 150g',
+      pros:['番茄红素含量高，热量极低', '酸甜开胃，凉拌快炒都行'],
+      cons:['番茄红素需油脂加热才好吸收', '空腹大量生食可能刺激胃'] },
+    { id:'lettuce', name:'混合沙拉菜', cat:'蔬菜', role:'veg', kcal:16, p:1.3, c:2, f:0.3, note:'1 大碗约 120g',
+      pros:['热量极低，增加餐盘体积', '免烹调，省时间'],
+      cons:['营养密度低，不能代替深色蔬菜', '沙拉酱一勺就可能超过菜本身热量'] },
+    { id:'asparagus', name:'芦笋', cat:'蔬菜', role:'veg', kcal:22, p:2.6, c:4.9, f:0.1, note:'约 8 根 150g',
+      pros:['低热量高叶酸，含膳食纤维', '口感清爽，配肉类解腻'],
+      cons:['价格偏高、季节性强', '含草酸，食用后尿液气味变化属正常'] },
+    { id:'mushroom', name:'香菇', cat:'蔬菜', role:'veg', kcal:26, p:2.2, c:5.2, f:0.3, note:'鲜香菇 5 朵约 100g',
+      pros:['鲜味足，能减少用盐用油', '含多糖和膳食纤维'],
+      cons:['干香菇嘌呤高，痛风人群注意', '久煮口感发软，风味下降'] },
+    { id:'apple', name:'苹果', cat:'水果', role:'fruit', kcal:53, p:0.2, c:13.5, f:0.2, note:'1 个约 200g',
+      pros:['果胶纤维多，耐饿又便携', '饱腹感在水果里名列前茅'],
+      cons:['果糖不算低，一天一到两个即可', '榨汁会丢掉纤维，只剩糖'] },
+    { id:'banana', name:'香蕉', cat:'水果', role:'fruit', kcal:93, p:1.4, c:22, f:0.2, note:'1 根约 120g 可食部',
+      pros:['钾含量高，训练前后补碳方便', '不用洗不用切，最好携带'],
+      cons:['升糖较快，熟透后糖分更高', '热量在水果中偏高，减脂期算进总量'] },
+    { id:'blueberry', name:'蓝莓', cat:'水果', role:'fruit', kcal:57, p:0.7, c:14.5, f:0.3, note:'1 小盒约 80g',
+      pros:['花青素含量高，抗氧化', '低热量，适合配酸奶'],
+      cons:['价格高，不易保存', '一小盒很容易一次吃完，注意份量'] },
+    { id:'orange', name:'橙子', cat:'水果', role:'fruit', kcal:48, p:0.8, c:11, f:0.2, note:'1 个约 180g 可食部',
+      pros:['维生素 C 高，含纤维', '水分足，替代甜饮很有效'],
+      cons:['有机酸较多，空腹吃可能刺激胃', '喝橙汁远比吃橙子容易过量'] },
+    { id:'oil', name:'橄榄油', cat:'油脂坚果', role:'fat', kcal:899, p:0, c:0, f:99.9, note:'1 汤匙约 10g',
+      pros:['单不饱和脂肪为主，对血脂友好', '风味好，凉拌也适用'],
+      cons:['纯油脂，10g 就接近 90 kcal，必须称量', '高温反复使用会氧化变质'] },
+    { id:'avocado', name:'牛油果', cat:'油脂坚果', role:'fat', kcal:171, p:2, c:7.4, f:15.3, note:'半个约 70g 可食部',
+      pros:['单不饱和脂肪加纤维和钾', '口感绵密，做沙拉不用加酱'],
+      cons:['热量密度高，半个就顶一碗饭', '价格偏高，切开后易氧化'] },
+    { id:'nuts', name:'混合坚果', cat:'油脂坚果', role:'fat', kcal:607, p:19, c:20, f:54, note:'1 小把约 20g',
+      pros:['好脂肪加镁，少量就顶饿', '免烹调，适合随身带'],
+      cons:['热量密度极高，一把接一把容易超', '调味款钠和糖偏高，选原味'] },
+    { id:'peanutbutter', name:'花生酱', cat:'油脂坚果', role:'fat', kcal:588, p:25, c:20, f:50, note:'1 汤匙约 15g',
+      pros:['蛋白加脂肪，风味浓、饱腹强', '配面包或燕麦很省事'],
+      cons:['一勺就接近 90 kcal，容易加多', '市售款常含糖和氢化油，选纯花生'] }
+  ];
+
+  var FOOD_MAP = {};
+  FOODS.forEach(function (f) { FOOD_MAP[f.id] = f; });
+
+  var AVOID_MAP = {
+    egg: ['egg'],
+    milk: ['milk', 'greekyogurt'],
+    whey: ['whey'],
+    seafood: ['salmon', 'shrimp'],
+    beef: ['beef'],
+    pork: ['pork'],
+    chicken: ['chicken'],
+    soy: ['tofu'],
+    gluten: ['bread', 'pasta'],
+    nuts: ['nuts'],
+    peanut: ['peanutbutter']
+  };
+
+  var AVOID_LABELS = {
+    egg: '鸡蛋', milk: '牛奶乳制品', whey: '乳清蛋白', seafood: '鱼虾海鲜',
+    beef: '牛肉', pork: '猪肉', chicken: '鸡肉', soy: '大豆豆制品',
+    gluten: '麸质', nuts: '坚果', peanut: '花生'
+  };
+
+  var LIKE_LABELS = {
+    highprotein: '高蛋白优先', lowcarb: '低碳水', rice: '喜欢米饭',
+    noodle: '喜欢面食', coarse: '喜欢粗粮', fish: '爱吃鱼虾',
+    beefpork: '爱吃牛猪', veg: '爱吃蔬菜', fruit: '爱吃水果',
+    light: '清淡少油', sweet: '喜欢甜口'
+  };
+
+  var POOLS = {
+    protein: ['chicken', 'beef', 'pork', 'tofu', 'egg', 'salmon', 'shrimp'],
+    carb: ['rice', 'brownrice', 'oats', 'bread', 'sweetpotato', 'corn', 'pasta'],
+    veg: ['broccoli', 'spinach', 'tomato', 'lettuce', 'asparagus', 'mushroom'],
+    fruit: ['apple', 'banana', 'blueberry', 'orange'],
+    dairy: ['milk', 'greekyogurt'],
+    fat: ['oil', 'avocado', 'nuts', 'peanutbutter']
+  };
+
+  /* SECTION: filter helpers */
+  function avoidFoods() {
+    var set = {};
+    Object.keys(state.avoid).forEach(function (key) {
+      var list = AVOID_MAP[key] || [];
+      list.forEach(function (id) { set[id] = true; });
+    });
+    return set;
+  }
+
+  function likes() { return state.likes; }
+
+  function preferOrder(pool) {
+    var lk = likes();
+    var arr = pool.slice();
+    var head = [];
+    if (lk.fish) head.push('salmon', 'shrimp');
+    if (lk.beefpork) head.push('beef', 'pork');
+    if (lk.rice) head.push('rice');
+    if (lk.noodle) head.push('pasta');
+    if (lk.coarse) head.push('brownrice', 'oats', 'sweetpotato', 'corn');
+    if (lk.fruit) head.push('banana', 'blueberry', 'orange');
+    if (lk.sweet) head.push('banana', 'peanutbutter', 'blueberry');
+    if (lk.veg) head.push('broccoli', 'spinach', 'asparagus');
+    head = head.filter(function (id, i) { return pool.indexOf(id) !== -1 && head.indexOf(id) === i; });
+    arr = head.concat(arr.filter(function (id) { return head.indexOf(id) === -1; }));
+    return arr;
+  }
+
+  function pickReplacement(role, usedIds, blocked) {
+    var pool = POOLS[role] || [];
+    var ordered = preferOrder(pool);
+    for (var i = 0; i < ordered.length; i++) {
+      var id = ordered[i];
+      if (blocked[id]) continue;
+      if (usedIds[id]) continue;
+      return id;
+    }
+    for (var j = 0; j < ordered.length; j++) {
+      if (!blocked[ordered[j]]) return ordered[j];
+    }
+    return null;
+  }
+
+  function resolveTemplate(tpl) {
+    var blocked = avoidFoods();
+    var used = {};
+    var out = [];
+    var swapped = 0, dropped = 0;
+
+    tpl.forEach(function (t) {
+      var food = FOOD_MAP[t.id];
+      if (!food) return;
+      if (!blocked[t.id]) {
+        used[t.id] = true;
+        out.push({ id: t.id, g: t.g, swapped: false });
+        return;
+      }
+      var role = food.role;
+      var alt = pickReplacement(role, used, blocked);
+      if (role === 'dairy' && !alt) alt = pickReplacement('protein', used, blocked);
+      if (role === 'fat' && !alt) alt = pickReplacement('protein', used, blocked);
+      if (!alt) { dropped += 1; return; }
+      var altFood = FOOD_MAP[alt];
+      var grams = altFood.role === food.role ? t.g : Math.round(t.g * food.kcal / altFood.kcal);
+      used[alt] = true;
+      swapped += 1;
+      out.push({ id: alt, g: grams, swapped: true });
+    });
+
+    return { items: out, swapped: swapped, dropped: dropped };
+  }
+
+  var ROLES = {
+    student: {
+      label: '在校生',
+      defaultActivity: 1.55,
+      note: '以食堂和宿舍简餐为主，优先挑高蛋白、少油的打饭组合。',
+      sub: '食堂场景：主食按打饭量换算，尽量选蒸煮类菜品'
+    },
+    worker: {
+      label: '打工人',
+      defaultActivity: 1.375,
+      note: '以外卖、便利店和公司食堂为主，重点控油和主食份量。',
+      sub: '外卖与便利店场景：优先少油菜品，主食按小份计'
+    },
+    freelancer: {
+      label: '自由者',
+      defaultActivity: 1.55,
+      note: '时间灵活，多数可以自己做饭，食材和烹饪方式更自由。',
+      sub: '自炊场景：可用橄榄油、牛油果等调整脂肪来源'
+    }
+  };
+
+  var MEAL_TEMPLATES = {
+    student: {
+      breakfast: [
+        [{ id:'oats', g:50 }, { id:'milk', g:250 }, { id:'egg', g:50 }, { id:'banana', g:100 }],
+        [{ id:'bread', g:70 }, { id:'egg', g:100 }, { id:'milk', g:200 }, { id:'apple', g:150 }],
+        [{ id:'sweetpotato', g:200 }, { id:'egg', g:100 }, { id:'milk', g:250 }],
+        [{ id:'corn', g:150 }, { id:'egg', g:50 }, { id:'milk', g:200 }, { id:'apple', g:120 }],
+        [{ id:'oats', g:45 }, { id:'milk', g:250 }, { id:'egg', g:50 }, { id:'blueberry', g:60 }]
+      ],
+      lunch: [
+        [{ id:'chicken', g:120 }, { id:'rice', g:180 }, { id:'broccoli', g:150 }, { id:'oil', g:8 }],
+        [{ id:'beef', g:120 }, { id:'rice', g:180 }, { id:'spinach', g:150 }, { id:'oil', g:8 }],
+        [{ id:'tofu', g:150 }, { id:'rice', g:170 }, { id:'mushroom', g:120 }, { id:'oil', g:8 }],
+        [{ id:'shrimp', g:110 }, { id:'rice', g:175 }, { id:'lettuce', g:150 }, { id:'oil', g:8 }],
+        [{ id:'chicken', g:110 }, { id:'sweetpotato', g:230 }, { id:'tomato', g:150 }, { id:'oil', g:6 }]
+      ],
+      dinner: [
+        [{ id:'chicken', g:110 }, { id:'rice', g:150 }, { id:'tomato', g:150 }, { id:'oil', g:8 }],
+        [{ id:'shrimp', g:110 }, { id:'brownrice', g:150 }, { id:'asparagus', g:150 }, { id:'oil', g:6 }],
+        [{ id:'pork', g:100 }, { id:'rice', g:150 }, { id:'lettuce', g:130 }, { id:'oil', g:6 }],
+        [{ id:'egg', g:100 }, { id:'rice', g:150 }, { id:'spinach', g:150 }, { id:'oil', g:8 }],
+        [{ id:'tofu', g:160 }, { id:'sweetpotato', g:190 }, { id:'broccoli', g:150 }, { id:'oil', g:6 }]
+      ],
+      snack: [
+        [{ id:'greekyogurt', g:150 }, { id:'nuts', g:15 }],
+        [{ id:'apple', g:150 }, { id:'milk', g:250 }],
+        [{ id:'banana', g:100 }, { id:'milk', g:200 }],
+        [{ id:'orange', g:180 }, { id:'whey', g:20 }],
+        [{ id:'greekyogurt', g:140 }, { id:'blueberry', g:70 }]
+      ]
+    },
+    worker: {
+      breakfast: [
+        [{ id:'bread', g:70 }, { id:'egg', g:50 }, { id:'milk', g:250 }],
+        [{ id:'oats', g:45 }, { id:'milk', g:250 }, { id:'blueberry', g:60 }],
+        [{ id:'sweetpotato', g:180 }, { id:'egg', g:100 }, { id:'milk', g:200 }],
+        [{ id:'corn', g:150 }, { id:'egg', g:100 }, { id:'milk', g:250 }],
+        [{ id:'bread', g:60 }, { id:'greekyogurt', g:150 }, { id:'banana', g:100 }]
+      ],
+      lunch: [
+        [{ id:'rice', g:170 }, { id:'chicken', g:130 }, { id:'broccoli', g:150 }, { id:'oil', g:10 }],
+        [{ id:'rice', g:170 }, { id:'beef', g:120 }, { id:'asparagus', g:140 }, { id:'oil', g:10 }],
+        [{ id:'pasta', g:180 }, { id:'shrimp', g:110 }, { id:'tomato', g:150 }, { id:'oil', g:8 }],
+        [{ id:'rice', g:170 }, { id:'salmon', g:110 }, { id:'spinach', g:150 }, { id:'oil', g:8 }],
+        [{ id:'sweetpotato', g:220 }, { id:'chicken', g:130 }, { id:'lettuce', g:150 }, { id:'oil', g:8 }]
+      ],
+      dinner: [
+        [{ id:'brownrice', g:150 }, { id:'salmon', g:120 }, { id:'spinach', g:150 }, { id:'oil', g:6 }],
+        [{ id:'sweetpotato', g:180 }, { id:'chicken', g:110 }, { id:'lettuce', g:140 }, { id:'avocado', g:55 }],
+        [{ id:'rice', g:140 }, { id:'tofu', g:150 }, { id:'mushroom', g:120 }, { id:'oil', g:8 }],
+        [{ id:'rice', g:140 }, { id:'shrimp', g:120 }, { id:'broccoli', g:150 }, { id:'oil', g:8 }],
+        [{ id:'brownrice', g:150 }, { id:'egg', g:100 }, { id:'tomato', g:150 }, { id:'oil', g:8 }]
+      ],
+      snack: [
+        [{ id:'apple', g:150 }, { id:'whey', g:25 }],
+        [{ id:'greekyogurt', g:150 }, { id:'blueberry', g:80 }],
+        [{ id:'nuts', g:20 }, { id:'orange', g:150 }],
+        [{ id:'banana', g:100 }, { id:'milk', g:200 }],
+        [{ id:'greekyogurt', g:140 }, { id:'apple', g:130 }]
+      ]
+    },
+    freelancer: {
+      breakfast: [
+        [{ id:'oats', g:50 }, { id:'greekyogurt', g:150 }, { id:'blueberry', g:80 }, { id:'nuts', g:10 }],
+        [{ id:'bread', g:70 }, { id:'egg', g:100 }, { id:'avocado', g:50 }, { id:'milk', g:200 }],
+        [{ id:'sweetpotato', g:200 }, { id:'egg', g:50 }, { id:'milk', g:250 }],
+        [{ id:'oats', g:50 }, { id:'egg', g:50 }, { id:'banana', g:100 }, { id:'peanutbutter', g:12 }],
+        [{ id:'corn', g:150 }, { id:'greekyogurt', g:150 }, { id:'orange', g:150 }]
+      ],
+      lunch: [
+        [{ id:'salmon', g:130 }, { id:'brownrice', g:180 }, { id:'asparagus', g:150 }, { id:'oil', g:8 }],
+        [{ id:'chicken', g:130 }, { id:'pasta', g:180 }, { id:'spinach', g:150 }, { id:'oil', g:8 }],
+        [{ id:'beef', g:120 }, { id:'sweetpotato', g:220 }, { id:'broccoli', g:150 }, { id:'oil', g:8 }],
+        [{ id:'shrimp', g:130 }, { id:'rice', g:180 }, { id:'lettuce', g:150 }, { id:'avocado', g:50 }],
+        [{ id:'pork', g:120 }, { id:'brownrice', g:180 }, { id:'mushroom', g:130 }, { id:'oil', g:8 }]
+      ],
+      dinner: [
+        [{ id:'shrimp', g:120 }, { id:'corn', g:150 }, { id:'lettuce', g:150 }, { id:'oil', g:8 }],
+        [{ id:'pork', g:100 }, { id:'brownrice', g:150 }, { id:'mushroom', g:130 }, { id:'oil', g:8 }],
+        [{ id:'tofu', g:180 }, { id:'sweetpotato', g:180 }, { id:'spinach', g:150 }, { id:'oil', g:6 }],
+        [{ id:'salmon', g:120 }, { id:'pasta', g:160 }, { id:'tomato', g:150 }, { id:'oil', g:6 }],
+        [{ id:'egg', g:100 }, { id:'rice', g:150 }, { id:'broccoli', g:150 }, { id:'oil', g:8 }]
+      ],
+      snack: [
+        [{ id:'greekyogurt', g:150 }, { id:'nuts', g:18 }],
+        [{ id:'banana', g:100 }, { id:'peanutbutter', g:15 }],
+        [{ id:'milk', g:250 }, { id:'apple', g:120 }],
+        [{ id:'whey', g:25 }, { id:'orange', g:150 }],
+        [{ id:'greekyogurt', g:140 }, { id:'blueberry', g:80 }]
+      ]
+    }
+  };
+
+  var MEAL_TIPS = {
+    student: {
+      breakfast: '食堂：一个水煮蛋加一杯牛奶，主食优先选杂粮粥或玉米',
+      lunch: '打饭时主食减三分之一，肉菜挑清炒或蒸煮，避免糖醋与红烧',
+      dinner: '晚餐主食可换成半份，配两份蔬菜，避免油炸窗口',
+      snack: '宿舍常备牛奶、水果和无糖酸奶，比零食更顶饿'
+    },
+    worker: {
+      breakfast: '通勤路上解决：全麦面包加蛋、牛奶，或即食燕麦',
+      lunch: '外卖备注少油少盐，主食选小份，肉菜避开干锅与酱汁类',
+      dinner: '加班时选清蒸或白灼，便利店可买茶叶蛋加酸奶',
+      snack: '下午四点容易饿，用水果加乳清蛋白代替奶茶和饼干'
+    },
+    freelancer: {
+      breakfast: '在家做：燕麦加酸奶与浆果，五分钟搞定',
+      lunch: '自己掌勺用平底锅少油煎，油量按克称更准',
+      dinner: '晚餐早一点吃，主食配粗粮，蔬菜占盘子一半',
+      snack: '加餐按训练安排，力量训练后可吃香蕉配花生酱'
+    }
+  };
+
+  var SPLITS = {
+    cut: [
+      { key:'breakfast', name:'早餐', share:0.28 },
+      { key:'lunch', name:'午餐', share:0.34 },
+      { key:'dinner', name:'晚餐', share:0.28 },
+      { key:'snack', name:'加餐', share:0.10 }
+    ],
+    maintain: [
+      { key:'breakfast', name:'早餐', share:0.28 },
+      { key:'lunch', name:'午餐', share:0.34 },
+      { key:'dinner', name:'晚餐', share:0.28 },
+      { key:'snack', name:'加餐', share:0.10 }
+    ],
+    gain: [
+      { key:'breakfast', name:'早餐', share:0.26 },
+      { key:'lunch', name:'午餐', share:0.32 },
+      { key:'dinner', name:'晚餐', share:0.28 },
+      { key:'snack', name:'加餐（训练后）', share:0.14 }
+    ]
+  };
+
+  var STEPS = { carb:5, protein:5, dairy:10, veg:10, fruit:10, fat:2 };
+
+  var state = {
+    age: 30,
+    sex: 'male',
+    height: 175,
+    weight: 70,
+    activity: 1.55,
+    goal: 'cut',
+    role: 'student',
+    avoid: {},
+    likes: {},
+    round: 0,
+    mealRounds: {}
+  };
+
+  /* SECTION: helpers */
+  function byId(id) { return document.getElementById(id); }
+  function roundStep(v, step) {
+    if (!isFinite(v)) return step;
+    return Math.max(step, Math.round(v / step) * step);
+  }
+  function kcalOf(food, grams) { return food.kcal * grams / 100; }
+  function macroOf(food, grams, key) { return food[key] * grams / 100; }
+  function clampVal(v, min, max, fallback) {
+    var n = parseFloat(v);
+    if (!isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+  function fmt(n) { return String(Math.round(n)); }
+
+  /* SECTION: calc */
+  function computePlan() {
+    var age = state.age, height = state.height, weight = state.weight;
+    var bmr = 10 * weight + 6.25 * height - 5 * age + (state.sex === 'male' ? 5 : -161);
+    bmr = Math.max(900, bmr);
+    var tdee = bmr * state.activity;
+
+    var target, adjPct = 0, floored = false;
+    if (state.goal === 'cut') {
+      target = tdee * 0.82;
+      adjPct = -18;
+      if (target < bmr) { target = bmr; floored = true; }
+    } else if (state.goal === 'gain') {
+      target = tdee * 1.10;
+      adjPct = 10;
+    } else {
+      target = tdee;
+    }
+
+    var proteinPerKg = state.goal === 'cut' ? 2.0 : (state.goal === 'gain' ? 1.8 : 1.5);
+    if (state.likes.highprotein) proteinPerKg += 0.2;
+    var proteinG = Math.min(weight * proteinPerKg, target * 0.40 / 4);
+    var fatRatio = state.goal === 'cut' ? 0.25 : (state.goal === 'gain' ? 0.27 : 0.28);
+    if (state.likes.lowcarb) fatRatio += 0.05;
+    var fatG = target * fatRatio / 9;
+    var carbG = Math.max(60, (target - proteinG * 4 - fatG * 9) / 4);
+
+    var bmi = weight / Math.pow(height / 100, 2);
+
+    return {
+      bmr: bmr,
+      tdee: tdee,
+      target: target,
+      adjPct: adjPct,
+      floored: floored,
+      proteinG: proteinG,
+      carbG: carbG,
+      fatG: fatG,
+      bmi: bmi,
+      water: weight * 35
+    };
+  }
+
+  /* SECTION: meal builder */
+  function buildMeal(tpl, targetKcal) {
+    var resolved = resolveTemplate(tpl);
+    var lk = likes();
+    var useTpl = resolved.items.map(function (t) {
+      return { id: t.id, g: t.g, swapped: t.swapped };
+    });
+
+    if (lk.lowcarb) {
+      useTpl.forEach(function (t) {
+        var food = FOOD_MAP[t.id];
+        if (food && food.role === 'carb') t.g = Math.max(40, Math.round(t.g * 0.6 / 5) * 5);
+      });
+    }
+
+    var items = useTpl.map(function (t) {
+      var food = FOOD_MAP[t.id];
+      return { food: food, role: food.role, g: t.g, swapped: !!t.swapped };
+    });
+
+    if (lk.highprotein) {
+      var hasPro = false;
+      items.forEach(function (it) { if (it.role === 'protein') hasPro = true; });
+      if (!hasPro) {
+        var blocked = avoidFoods();
+        var usedMap = {};
+        items.forEach(function (it) { usedMap[it.food.id] = true; });
+        var altId = pickReplacement('protein', usedMap, blocked);
+        if (altId) {
+          var af = FOOD_MAP[altId];
+          items.unshift({ food: af, role: af.role, g: Math.round(targetKcal * 0.18 / af.kcal * 100 / 5) * 5, swapped: true });
+        }
+      }
+    }
+
+    var wantCarb = null;
+    if (lk.rice) wantCarb = 'rice';
+    else if (lk.noodle) wantCarb = 'pasta';
+    else if (lk.coarse) wantCarb = 'brownrice';
+
+    if (wantCarb) {
+      var blockedIds = avoidFoods();
+      for (var ci = 0; ci < items.length; ci++) {
+        var it = items[ci];
+        if (it.role !== 'carb') continue;
+        if (it.food.id === wantCarb) break;
+        var targetFood = FOOD_MAP[wantCarb];
+        if (!targetFood || blockedIds[wantCarb]) break;
+        var dup = items.some(function (x) { return x.food.id === wantCarb; });
+        if (dup) break;
+        it.g = Math.max(20, Math.round(it.g * it.food.kcal / targetFood.kcal / 5) * 5);
+        it.food = targetFood;
+        it.swapped = true;
+        break;
+      }
+    }
+
+    var wantFruit = null;
+    if (lk.sweet) wantFruit = 'banana';
+    else if (lk.fruit) wantFruit = 'orange';
+
+    if (wantFruit) {
+      var blockedF = avoidFoods();
+      if (!blockedF[wantFruit]) {
+        for (var fi = 0; fi < items.length; fi++) {
+          if (items[fi].role !== 'fruit') continue;
+          if (items[fi].food.id === wantFruit) break;
+          var hasDup = items.some(function (x) { return x.food.id === wantFruit; });
+          if (hasDup) break;
+          var wf = FOOD_MAP[wantFruit];
+          items[fi].g = Math.max(30, Math.round(items[fi].g * items[fi].food.kcal / wf.kcal / 10) * 10);
+          items[fi].food = wf;
+          items[fi].swapped = true;
+          break;
+        }
+      }
+    }
+
+    var vegCal = 0, flexCal = 0;
+    items.forEach(function (it) {
+      var k = kcalOf(it.food, it.g);
+      if (it.role === 'veg') vegCal += k; else flexCal += k;
+    });
+
+    var factor = flexCal > 0 ? (targetKcal - vegCal) / flexCal : 1;
+    factor = Math.min(2.1, Math.max(0.5, factor));
+
+    items.forEach(function (it) {
+      if (it.role === 'veg') {
+        it.g = roundStep(it.g, 10);
+      } else {
+        it.g = roundStep(it.g * factor, STEPS[it.role] || 5);
+      }
+    });
+
+    var total = items.reduce(function (s, it) { return s + kcalOf(it.food, it.g); }, 0);
+    var carbItem = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].role === 'carb') { carbItem = items[i]; break; }
+    }
+
+    if (Math.abs(targetKcal - total) > 14) {
+      if (carbItem) {
+        var delta = (targetKcal - total) / (carbItem.food.kcal / 100);
+        carbItem.g = roundStep(carbItem.g + delta, 5);
+      } else {
+        var flexItems = items.filter(function (it) { return it.role !== 'veg'; });
+        var biggest = flexItems[0];
+        flexItems.forEach(function (it) {
+          if (kcalOf(it.food, it.g) > kcalOf(biggest.food, biggest.g)) biggest = it;
+        });
+        if (biggest) {
+          var d2 = (targetKcal - total) / (biggest.food.kcal / 100);
+          biggest.g = roundStep(biggest.g + d2, STEPS[biggest.role] || 5);
+        }
+      }
+    }
+
+    var sum = { kcal:0, p:0, c:0, f:0 };
+    items.forEach(function (it) {
+      sum.kcal += kcalOf(it.food, it.g);
+      sum.p += macroOf(it.food, it.g, 'p');
+      sum.c += macroOf(it.food, it.g, 'c');
+      sum.f += macroOf(it.food, it.g, 'f');
+    });
+
+    if (lk.lowcarb) {
+      var fatItem = null;
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].role === 'fat') fatItem = items[k];
+      }
+      var carbStaple = items.filter(function (it) { return it.role === 'carb'; })[0];
+      if (carbStaple && fatItem) {
+        var cutKcal = kcalOf(carbStaple.food, carbStaple.g) * 0.35;
+        var cutG = Math.round(cutKcal / carbStaple.food.kcal * 100 / 5) * 5;
+        cutG = Math.min(cutG, Math.max(0, carbStaple.g - 30));
+        var addG = Math.round(cutG * carbStaple.food.kcal / fatItem.food.kcal / 2) * 2;
+        if (cutG > 0 && addG > 0) {
+          carbStaple.g -= cutG;
+          fatItem.g += addG;
+          var s2 = { kcal:0, p:0, c:0, f:0 };
+          items.forEach(function (it) {
+            s2.kcal += kcalOf(it.food, it.g);
+            s2.p += macroOf(it.food, it.g, 'p');
+            s2.c += macroOf(it.food, it.g, 'c');
+            s2.f += macroOf(it.food, it.g, 'f');
+          });
+          sum = s2;
+        }
+      }
+    }
+
+    return { items: items, total: sum };
+  }
+
+  function buildDay(plan) {
+    var split = SPLITS[state.goal];
+    var roleTpl = MEAL_TEMPLATES[state.role] || MEAL_TEMPLATES.student;
+    var roleTip = MEAL_TIPS[state.role] || MEAL_TIPS.student;
+    var lk = likes();
+    var totalSwapped = 0;
+    var meals = split.map(function (m, i) {
+      var list = roleTpl[m.key];
+      var mealRound = state.mealRounds[m.key] || 0;
+      var tpl = list[(state.round + mealRound + i) % list.length];
+      var built = buildMeal(tpl, plan.target * m.share);
+
+      if (lk.veg || lk.light) {
+        built.items.forEach(function (it) {
+          if (it.role === 'veg') {
+            it.g = roundStep(it.g * (lk.veg ? 1.3 : 1), 10);
+          }
+          if (lk.light && it.food.id === 'oil') {
+            it.g = Math.max(2, roundStep(it.g * 0.6, 2));
+          }
+        });
+      }
+
+      var sum2 = { kcal:0, p:0, c:0, f:0 };
+      built.items.forEach(function (it) {
+        sum2.kcal += kcalOf(it.food, it.g);
+        sum2.p += macroOf(it.food, it.g, 'p');
+        sum2.c += macroOf(it.food, it.g, 'c');
+        sum2.f += macroOf(it.food, it.g, 'f');
+      });
+      built.total = sum2;
+
+      var swappedCount = built.items.filter(function (it) { return it.swapped; }).length;
+      totalSwapped += swappedCount;
+
+      return {
+        key: m.key,
+        name: m.name,
+        share: m.share,
+        shareTarget: plan.target * m.share,
+        items: built.items,
+        total: built.total,
+        tip: roleTip[m.key],
+        swapped: swappedCount
+      };
+    });
+    var day = { kcal:0, p:0, c:0, f:0 };
+    meals.forEach(function (m) {
+      day.kcal += m.total.kcal;
+      day.p += m.total.p;
+      day.c += m.total.c;
+      day.f += m.total.f;
+    });
+    return { meals: meals, day: day };
+  }
+
+  /* SECTION: render summary */
+  function renderSummary(plan) {
+    byId('targetKcal').textContent = fmt(plan.target);
+    byId('statBmr').textContent = fmt(plan.bmr);
+    byId('statTdee').textContent = fmt(plan.tdee);
+    byId('statBmi').textContent = plan.bmi.toFixed(1);
+    byId('statWater').textContent = (plan.water / 1000).toFixed(1) + ' L';
+
+    var tag = '';
+    if (plan.bmi < 18.5) tag = '偏瘦';
+    else if (plan.bmi < 24) tag = '正常';
+    else if (plan.bmi < 28) tag = '偏高';
+    else tag = '肥胖';
+    byId('statBmiTag').textContent = tag;
+
+    var badge = byId('goalBadge');
+    var hint = '';
+    var diff = Math.abs(plan.tdee - plan.target);
+    var kgPerWeek = (diff * 7 / 7700).toFixed(1);
+
+    if (state.goal === 'cut') {
+      badge.textContent = '减脂期';
+      badge.setAttribute('data-goal', 'cut');
+      hint = '每日比总消耗少 ' + fmt(diff) + ' kcal，按此节奏每周约减 ' + kgPerWeek + ' kg';
+      if (plan.floored) hint += '（已不低于基础代谢）';
+    } else if (state.goal === 'gain') {
+      badge.textContent = '增肌期';
+      badge.setAttribute('data-goal', 'gain');
+      hint = '每日比总消耗多 ' + fmt(diff) + ' kcal 盈余，配合规律力量训练用于增肌';
+    } else {
+      badge.textContent = '维持期';
+      badge.setAttribute('data-goal', 'maintain');
+      hint = '热量与日常消耗持平，用于保持当前体重与训练状态';
+    }
+    byId('targetHint').textContent = hint;
+
+    var role = ROLES[state.role] || ROLES.student;
+    byId('roleBadge').textContent = role.label;
+    byId('roleNote').textContent = role.note;
+    byId('mealSub').textContent = role.sub;
+
+    var avoidKeys = Object.keys(state.avoid);
+    var likeKeys = Object.keys(state.likes);
+    var noteParts = [];
+    if (avoidKeys.length) {
+      noteParts.push('已避开：' + avoidKeys.map(function (k) { return AVOID_LABELS[k]; }).join('、'));
+    }
+    if (likeKeys.length) {
+      noteParts.push('偏好：' + likeKeys.map(function (k) { return LIKE_LABELS[k]; }).join('、'));
+    }
+    var filterNoteEl = byId('filterNote');
+    if (noteParts.length) {
+      filterNoteEl.textContent = noteParts.join(' ｜ ');
+      filterNoteEl.classList.add('is-on-text');
+    } else {
+      filterNoteEl.textContent = '未设置过敏或喜好，食谱按默认搭配生成。';
+      filterNoteEl.classList.remove('is-on-text');
+    }
+
+    var pCal = plan.proteinG * 4, cCal = plan.carbG * 4, fCal = plan.fatG * 9;
+    var sum = pCal + cCal + fCal;
+    byId('macroProteinVal').textContent = fmt(plan.proteinG) + ' g · ' + fmt(pCal / sum * 100) + '%';
+    byId('macroCarbVal').textContent = fmt(plan.carbG) + ' g · ' + fmt(cCal / sum * 100) + '%';
+    byId('macroFatVal').textContent = fmt(plan.fatG) + ' g · ' + fmt(fCal / sum * 100) + '%';
+    byId('barProtein').style.width = Math.max(4, pCal / sum * 100) + '%';
+    byId('barCarb').style.width = Math.max(4, cCal / sum * 100) + '%';
+    byId('barFat').style.width = Math.max(4, fCal / sum * 100) + '%';
+  }
+
+  /* SECTION: render meals */
+  function renderMeals(day) {
+    var grid = byId('mealGrid');
+    var tplMeal = byId('tplMeal');
+    var tplItem = byId('tplItem');
+    grid.textContent = '';
+
+    day.meals.forEach(function (meal) {
+      var node = tplMeal.content.firstElementChild.cloneNode(true);
+      node.querySelector('.meal-name').textContent = meal.name;
+      node.querySelector('.meal-share').textContent = '占全天 ' + Math.round(meal.share * 100) + '%';
+      node.querySelector('.meal-kcal strong').textContent = fmt(meal.total.kcal);
+
+      var list = node.querySelector('.meal-list');
+      meal.items.forEach(function (it) {
+        var row = tplItem.content.firstElementChild.cloneNode(true);
+        var dot = row.querySelector('.food-dot');
+        dot.dataset.role = it.role;
+        row.querySelector('.food-name').textContent = it.food.name;
+        if (it.swapped) {
+          var flag = document.createElement('span');
+          flag.className = 'swap-flag';
+          flag.textContent = '已替换';
+          row.querySelector('.food-name').appendChild(flag);
+        }
+        row.querySelector('.food-amount').textContent = it.g + ' g';
+        row.querySelector('.food-kcal').textContent = fmt(kcalOf(it.food, it.g)) + ' kcal';
+
+        var nameEl = row.querySelector('.food-name');
+        nameEl.setAttribute('role', 'button');
+        nameEl.tabIndex = 0;
+        nameEl.setAttribute('aria-expanded', 'false');
+
+        var detail = document.createElement('li');
+        detail.className = 'food-detail';
+        detail.hidden = true;
+
+        var toggleDetail = function () {
+          if (detail.hidden) {
+            detail.textContent = '';
+            var proLine = document.createElement('p');
+            proLine.className = 'fd-line';
+            proLine.textContent = '优点：' + (it.food.pros || []).join('；');
+            var conLine = document.createElement('p');
+            conLine.className = 'fd-line fd-con';
+            conLine.textContent = '注意：' + (it.food.cons || []).join('；');
+            detail.appendChild(proLine);
+            detail.appendChild(conLine);
+            detail.hidden = false;
+            nameEl.setAttribute('aria-expanded', 'true');
+          } else {
+            detail.hidden = true;
+            nameEl.setAttribute('aria-expanded', 'false');
+          }
+        };
+
+        nameEl.addEventListener('click', toggleDetail);
+        nameEl.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            toggleDetail();
+          }
+        });
+
+        list.appendChild(row);
+        list.appendChild(detail);
+      });
+
+      node.querySelector('.meal-macro').textContent =
+        '蛋白 ' + fmt(meal.total.p) + ' · 碳水 ' + fmt(meal.total.c) + ' · 脂肪 ' + fmt(meal.total.f);
+      node.querySelector('.meal-target').textContent = '目标 ' + fmt(meal.shareTarget) + ' kcal';
+
+      var tipEl = node.querySelector('.meal-tip');
+      if (meal.tip) {
+        tipEl.textContent = meal.tip;
+        tipEl.hidden = false;
+      } else {
+        tipEl.hidden = true;
+      }
+
+      var swapBtn = node.querySelector('.meal-swap');
+      swapBtn.setAttribute('data-meal', meal.key);
+      swapBtn.addEventListener('click', function () {
+        swapMeal(meal.key);
+      });
+
+      grid.appendChild(node);
+    });
+
+    byId('planKcal').textContent = fmt(day.day.kcal);
+    byId('planProtein').textContent = fmt(day.day.p);
+    byId('planCarb').textContent = fmt(day.day.c);
+    byId('planFat').textContent = fmt(day.day.f);
+  }
+
+  /* SECTION: render food table */
+  var foodFilter = { cat: '全部', q: '' };
+
+  function renderChips() {
+    var cats = ['全部'];
+    FOODS.forEach(function (f) {
+      if (cats.indexOf(f.cat) === -1) cats.push(f.cat);
+    });
+    var box = byId('catChips');
+    box.textContent = '';
+    cats.forEach(function (cat) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (cat === foodFilter.cat ? ' is-on' : '');
+      b.textContent = cat;
+      b.addEventListener('click', function () {
+        foodFilter.cat = cat;
+        renderChips();
+        renderFoodList();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderFoodList() {
+    var box = byId('foodList');
+    var tpl = byId('tplFood');
+    var q = foodFilter.q.trim().toLowerCase();
+
+    var list = FOODS.filter(function (f) {
+      if (foodFilter.cat !== '全部' && f.cat !== foodFilter.cat) return false;
+      if (q && f.name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }).slice().sort(function (a, b) { return b.kcal - a.kcal; });
+
+    box.textContent = '';
+
+    if (!list.length) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = '没有匹配的食物，换个关键词试试。';
+      box.appendChild(empty);
+      return;
+    }
+
+    list.forEach(function (f) {
+      var node = tpl.content.firstElementChild.cloneNode(true);
+      node.querySelector('.food-item-title').textContent = f.name;
+      node.querySelector('.tag').textContent = f.cat;
+      node.querySelector('.food-item-note').textContent = f.note;
+      node.querySelector('.kcal-line strong').textContent = f.kcal;
+      node.querySelector('.macros-mini').textContent =
+        '蛋白 ' + f.p + ' · 碳水 ' + f.c + ' · 脂肪 ' + f.f;
+
+      var cols = node.querySelectorAll('.pc-list');
+      var pros = f.pros || [];
+      var cons = f.cons || [];
+      pros.forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        cols[0].appendChild(li);
+      });
+      cons.forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        cols[1].appendChild(li);
+      });
+      if (!pros.length) cols[0].parentNode.hidden = true;
+      if (!cons.length) cols[1].parentNode.hidden = true;
+
+      box.appendChild(node);
+    });
+  }
+
+  /* SECTION: controller */
+  var plan = null;
+
+  function refresh(rebuildMeals) {
+    plan = computePlan();
+    renderSummary(plan);
+    if (rebuildMeals !== false) {
+      renderMeals(buildDay(plan));
+    }
+  }
+
+  function swapMeal(key) {
+    if (!plan) plan = computePlan();
+    state.mealRounds[key] = (state.mealRounds[key] || 0) + 1;
+    renderMeals(buildDay(plan));
+  }
+
+  function setSeg(container, attr, value) {
+    var btns = container.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute(attr) === value;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function bindForm() {
+    var ageEl = byId('age'), heightEl = byId('height'), weightEl = byId('weight');
+    var actEl = byId('activity');
+
+    function sync() {
+      state.age = clampVal(ageEl.value, 14, 90, state.age);
+      state.height = clampVal(heightEl.value, 130, 220, state.height);
+      state.weight = clampVal(weightEl.value, 30, 200, state.weight);
+      state.activity = clampVal(actEl.value, 1.0, 2.0, state.activity);
+      refresh();
+    }
+
+    ageEl.addEventListener('input', sync);
+    heightEl.addEventListener('input', sync);
+    weightEl.addEventListener('input', sync);
+    actEl.addEventListener('change', sync);
+
+    ageEl.addEventListener('blur', function () { ageEl.value = state.age; });
+    heightEl.addEventListener('blur', function () { heightEl.value = state.height; });
+    weightEl.addEventListener('blur', function () { weightEl.value = state.weight; });
+
+    var sexSeg = byId('sexSeg');
+    sexSeg.addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      state.sex = btn.getAttribute('data-sex');
+      setSeg(sexSeg, 'data-sex', state.sex);
+      refresh();
+    });
+
+    var goalSeg = byId('goalSeg');
+    goalSeg.addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      state.goal = btn.getAttribute('data-goal');
+      setSeg(goalSeg, 'data-goal', state.goal);
+      refresh();
+    });
+
+    var roleSeg = byId('roleSeg');
+    roleSeg.addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      state.role = btn.getAttribute('data-role');
+      setSeg(roleSeg, 'data-role', state.role);
+      var role = ROLES[state.role] || ROLES.student;
+      if (role.defaultActivity) {
+        actEl.value = String(role.defaultActivity);
+        state.activity = role.defaultActivity;
+      }
+      refresh();
+    });
+
+    var avoidPick = byId('avoidPick');
+    avoidPick.addEventListener('click', function (e) {
+      var btn = e.target.closest('.pick');
+      if (!btn) return;
+      var key = btn.getAttribute('data-avoid');
+      if (state.avoid[key]) { delete state.avoid[key]; btn.classList.remove('is-on'); }
+      else { state.avoid[key] = true; btn.classList.add('is-on'); }
+      refresh();
+    });
+
+    var likePick = byId('likePick');
+    likePick.addEventListener('click', function (e) {
+      var btn = e.target.closest('.pick');
+      if (!btn) return;
+      var key = btn.getAttribute('data-like');
+      if (state.likes[key]) { delete state.likes[key]; btn.classList.remove('is-on'); }
+      else { state.likes[key] = true; btn.classList.add('is-on'); }
+      refresh();
+    });
+
+    byId('shuffleBtn').addEventListener('click', function () {
+      state.round += 1;
+      state.mealRounds = {};
+      refresh();
+    });
+
+    byId('printBtn').addEventListener('click', function () {
+      window.print();
+    });
+
+    var searchEl = byId('foodSearch');
+    searchEl.addEventListener('input', function () {
+      foodFilter.q = searchEl.value;
+      renderFoodList();
+    });
+  }
+
+  /* SECTION: init */
+  renderChips();
+  renderFoodList();
+  bindForm();
+  refresh();
+})();
+</script>
+</body>
+</html>
